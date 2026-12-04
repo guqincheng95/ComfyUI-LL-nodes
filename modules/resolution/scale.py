@@ -7,7 +7,7 @@ import re
 RATIOS = ("original", "custom", "1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16")
 FITS = ("crop", "letterbox", "fill")
 METHODS = ("lanczos", "bicubic", "hamming", "bilinear", "box", "nearest")
-SCALE_SIDES = ("longest", "shortest", "width", "height", "total_kpixels", "none")
+SCALE_SIDES = ("longest", "shortest", "width", "height", "total_megapixels", "total_kpixels", "none")
 ROUNDING = ("nearest", "up", "down")
 MAX_SIDE = 16384
 MAX_BATCH_PIXELS = 64_000_000
@@ -19,12 +19,17 @@ def _positive_int(value, name, limit):
 
 
 def target_size(source, aspect_ratio, proportional_width, proportional_height,
-                scale_to_side, scale_to_length, round_to_multiple, rounding, flip_ratio):
+                scale_to_side, scale_to_length, round_to_multiple, rounding, flip_ratio,
+                target_megapixels=1.0):
     if aspect_ratio not in RATIOS or scale_to_side not in SCALE_SIDES or rounding not in ROUNDING:
         raise ValueError("比例、尺寸依据或取整方式无效。")
     _positive_int(proportional_width, "比例宽", 10000)
     _positive_int(proportional_height, "比例高", 10000)
-    _positive_int(scale_to_length, "目标值", 64000)
+    if scale_to_side == "total_megapixels":
+        if type(target_megapixels) not in (int, float) or not .001 <= target_megapixels <= 64:
+            raise ValueError("目标总像素（MP）须为 0.001～64 的数值；1 MP = 100 万像素。")
+    else:
+        _positive_int(scale_to_length, "目标值", 64000)
     _positive_int(round_to_multiple, "像素倍数", 512)
     if type(flip_ratio) is not bool:
         raise ValueError("反转宽高比例须为布尔值。")
@@ -43,8 +48,9 @@ def target_size(source, aspect_ratio, proportional_width, proportional_height,
         ratio = 1 / ratio
     side = scale_to_side
     length = scale_to_length
-    if side == "total_kpixels":
-        height = sqrt(length * 1000 / ratio)
+    if side in ("total_megapixels", "total_kpixels"):
+        pixels = Fraction(str(target_megapixels)) * 1_000_000 if side == "total_megapixels" else length * 1000
+        height = sqrt(pixels / ratio)
         width = height * ratio
     else:
         if side == "none":

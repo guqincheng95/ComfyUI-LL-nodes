@@ -13,6 +13,33 @@ spec.loader.exec_module(package)
 from resolution_test_package.presets import PRESETS, validate_presets
 
 
+class AspectPixelBudgetTests(unittest.TestCase):
+    def test_megapixel_budget_is_aligned_and_independent_of_edge_target(self):
+        node = package.NODE_CLASS_MAPPINGS["LLImageAspectScale"]()
+        self.assertEqual(node.scale(aspect_ratio="1:1", scale_to_side="total_megapixels"),
+                         (None, None, None, 1000, 1000))
+        self.assertEqual(node.scale(aspect_ratio="9:16", scale_to_side="total_megapixels",
+                                    target_megapixels=1, round_to_multiple=16)[-2:], (752, 1328))
+
+    def test_megapixel_mode_agrees_with_saved_kilopixel_mode(self):
+        node = package.NODE_CLASS_MAPPINGS["LLImageAspectScale"]()
+        for rounding in ("down", "nearest", "up"):
+            with self.subTest(rounding=rounding):
+                params = dict(aspect_ratio="3:2", flip_ratio=True, round_to_multiple=16, rounding=rounding)
+                old = node.scale(scale_to_side="total_kpixels", scale_to_length=1280, **params)
+                new = node.scale(scale_to_side="total_megapixels", target_megapixels=1.28, **params)
+                self.assertEqual(old, new)
+
+    def test_megapixel_budget_rejects_invalid_and_oversize_dimensions(self):
+        node = package.NODE_CLASS_MAPPINGS["LLImageAspectScale"]()
+        for value in (0, float("nan"), float("inf"), True, "1.28", 64.1):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "目标总像素"):
+                node.scale(aspect_ratio="1:1", scale_to_side="total_megapixels", target_megapixels=value)
+        with self.assertRaisesRegex(ValueError, "超出限制"):
+            node.scale(aspect_ratio="custom", proportional_width=10000,
+                       scale_to_side="total_megapixels", target_megapixels=2)
+
+
 class ResolutionTests(unittest.TestCase):
     def setUp(self):
         self.node = package.NODE_CLASS_MAPPINGS["ResolutionPreset"]()

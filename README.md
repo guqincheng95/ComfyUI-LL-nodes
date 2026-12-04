@@ -1,6 +1,6 @@
 # comfyui-LL-nodes · LL 个人节点库
 
-**v0.12.1** · 一个目录安装 · 一次更新全部节点 · 中文分类与搜索
+**v0.12.2** · 一个目录安装 · 一次更新全部节点 · 中文分类与搜索
 
 DLSS5 最短路径：**加载图片 → LL DLSS5 图像增强 → 保存图片**。不接设置、不接遮罩时，使用原作者默认参数并输出原生增强RGB。参数、分区和对比预览均已合并在主节点；需要细调时展开高级设置，不再要求另接设置／对比节点。
 
@@ -51,11 +51,11 @@ git clone https://github.com/guqincheng95/ComfyUI-LL-nodes.git custom_nodes/comf
 
 ## 从两个独立插件迁移（只需一次）
 
-停止 ComfyUI 后，把 `comfyui-LL-nodes-v0.12.1.zip` 上传至 `custom_nodes`：
+停止 ComfyUI 后，把统一节点库 ZIP 上传至 `custom_nodes`（以下以 `comfyui-LL-nodes.zip` 为例）：
 
 ```bash
 cd /root/autodl-tmp/AI_Workspace/ComfyUI/custom_nodes
-python -m zipfile -e comfyui-LL-nodes-v0.12.1.zip .
+python -m zipfile -e comfyui-LL-nodes.zip .
 python comfyui-LL-nodes/scripts/migrate_legacy.py --apply
 ```
 

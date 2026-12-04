@@ -1,7 +1,7 @@
 {
   "LLImageAspectScale": {
     "display_name": "LL 图像比例控制 · Image Aspect Scale",
-    "description": "可不接图像和遮罩，按比例、目标值与像素倍数输出宽高；接入后可同步裁切、补边或拉伸。",
+    "description": "按比例、边长或总像素（1 MP = 100 万）与像素倍数输出宽高；接入图像或遮罩后可同步裁切、补边或拉伸。",
     "inputs": {
       "aspect_ratio": {
         "name": "画面比例",
@@ -25,7 +25,8 @@
           "shortest": "最短边",
           "width": "宽度",
           "height": "高度",
-          "total_kpixels": "总像素（千像素）",
+          "total_megapixels": "总像素（百万 / MP）",
+          "total_kpixels": "总像素（千像素・旧版）",
           "none": "保留原长边"
         }
       },
@@ -66,7 +67,10 @@
         "name": "像素倍数"
       },
       "scale_to_length": {
-        "name": "目标值"
+        "name": "目标值（px / kpx）"
+      },
+      "target_megapixels": {
+        "name": "目标总像素（MP）"
       },
       "background_color": {
         "name": "补边颜色"
