@@ -1,6 +1,7 @@
 # 当前状态 · 交接入口
 
-- 版本 v0.15.0。仓库 guqincheng95/ComfyUI-LL-nodes。
+- 版本 v0.16.0。仓库 guqincheng95/ComfyUI-LL-nodes。
+- v0.16.0：新增独立的「LL 添加噪点」节点，支持均匀／高斯、黑白／彩色、0.1～10.0 强度和直方图引导的软过渡。无需额外模型。见 [IMAGE_NOISE.md](IMAGE_NOISE.md)。
 - v0.15.0：文件夹队列增加排序预览、勾选输出与持久化续跑。详见 [FOLDER_IMAGE_QUEUE.md](FOLDER_IMAGE_QUEUE.md)。
 - v0.14.0：新增「LL 按原名保存图像」，支持按当前加载图或队列项取名，识别图一，也可显式连线指定；点选、新建保存目录，兼容官方 PNG 编号、元数据和预览。见 [NAMED_SAVE_IMAGE.md](NAMED_SAVE_IMAGE.md)。
 - v0.13.0：新增「LL 文件夹图片队列」，多个本机目录依次逐图提交到标准 ComfyUI 队列，首图及每隔 1～5 张调用官方显存清理，默认 5。使用说明见 [FOLDER_IMAGE_QUEUE.md](FOLDER_IMAGE_QUEUE.md)。
