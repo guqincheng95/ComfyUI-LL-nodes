@@ -1,4 +1,15 @@
 {
+  "LLSaveImageNamed": {
+    "display_name": "LL 按原名保存图像 · Save Image by Source Name",
+    "description": "沿用官方 PNG 保存及编号。从当前任务读取原图名，可指定文件名来源，并可点选保存目录。",
+    "inputs": {
+      "images": { "name": "图像" },
+      "directory": { "name": "保存目录" },
+      "fallback_prefix": { "name": "备用文件名前缀" },
+      "source_filename": { "name": "文件名来源（可选）" }
+    },
+    "outputs": { "images": { "name": "图像" } }
+  },
   "LLFolderImageQueue": {
     "display_name": "LL 文件夹图片队列 · Folder Image Queue",
     "description": "每行填一个文件夹，点整批排队。按文件夹和文件名顺序逐张运行，按设置间隔在读图前清理显存。",

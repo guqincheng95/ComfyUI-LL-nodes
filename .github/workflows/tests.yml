@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
       - run: python -m unittest discover -s tests -p test_resolution.py -v
       - run: python -m unittest discover -s tests -p test_library.py -v
+      - run: python -m unittest discover -s tests -p test_named_save.py -v
       - run: node tests/frontend.test.mjs
       - run: node tests/aspect_target.test.mjs
       - run: node tests/folder_batch.test.mjs

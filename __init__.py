@@ -5,11 +5,13 @@ from .modules.contour.nodes import PersonContourTrim
 from .modules.subject.nodes import PersonSubjectClean
 from .modules.dlss.nodes import DLSS5Settings, DLSS5RegionEnhance, DLSS5Compare
 from .modules.folder_batch import NODE_ID as FOLDER_IMAGE_QUEUE, FolderImageQueue, register_manifest_route
+from .modules.named_save import NODE_ID as NAMED_SAVE, SaveImageNamed, register_directory_routes
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 WEB_DIRECTORY = "./web"
 NODE_CLASS_MAPPINGS = {
     FOLDER_IMAGE_QUEUE: FolderImageQueue,
+    NAMED_SAVE: SaveImageNamed,
     "ResolutionPreset": ResolutionPreset,
     "LLImageAspectScale": ImageAspectScale,
     "AIVisualPhotoFinish": PhotoFinish,
@@ -25,9 +27,11 @@ NODE_DISPLAY_NAME_MAPPINGS["LLPortraitColorAlign"] = "LL 人像色彩对齐 · P
 NODE_DISPLAY_NAME_MAPPINGS["AIVisualPhotoFinish"] = "LL 后期修图（兼容版）· Photo Finish"
 NODE_DISPLAY_NAME_MAPPINGS.update({
     FOLDER_IMAGE_QUEUE: 'LL 文件夹图片队列 · Folder Image Queue',
+    NAMED_SAVE: 'LL 按原名保存图像 · Save Image by Source Name',
     'LLDLSS5Settings': 'LL DLSS5 增强设置（旧版兼容）· Settings',
     'LLDLSS5RegionEnhance': 'LL DLSS5 图像增强 · Image Enhance',
     'LLDLSS5Compare': 'LL DLSS5 局部对比（旧版兼容）· ROI Compare',
 })
 register_manifest_route()
+register_directory_routes()
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
