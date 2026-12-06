@@ -1,4 +1,18 @@
 {
+  "LLFolderImageQueue": {
+    "display_name": "LL 文件夹图片队列 · Folder Image Queue",
+    "description": "每行填一个文件夹，点整批排队。按文件夹和文件名顺序逐张运行，按设置间隔在读图前清理显存。",
+    "inputs": {
+      "folders": { "name": "文件夹列表（每行一个）" },
+      "cleanup_interval": { "name": "显存清理间隔（张）" },
+      "queue_item": { "name": "队列项（自动）" }
+    },
+    "outputs": {
+      "image": { "name": "图像" },
+      "mask": { "name": "遮罩" },
+      "filename": { "name": "文件名（无扩展名）" }
+    }
+  },
   "LLImageAspectScale": {
     "display_name": "LL 图像比例控制 · Image Aspect Scale",
     "description": "按比例、边长或总像素（1 MP = 100 万）与像素倍数输出宽高；接入图像或遮罩后可同步裁切、补边或拉伸。",
