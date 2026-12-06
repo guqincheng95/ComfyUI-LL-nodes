@@ -77,7 +77,7 @@ def source_stem(prompt, unique_id):
             if not isinstance(inputs.get("folders"), str):
                 return frozenset()
             try:
-                path, _ = selected_file(inputs["folders"], inputs.get("queue_item", ""))
+                path, _ = selected_file(inputs["folders"], inputs.get("queue_item", ""), inputs.get("sort_order", "name_asc"))
             except (OSError, ValueError, RuntimeError):
                 return frozenset()
             name = stem(path.name, source_file=True)

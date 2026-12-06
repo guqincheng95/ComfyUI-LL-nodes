@@ -16,7 +16,15 @@
     "inputs": {
       "folders": { "name": "文件夹列表（每行一个）" },
       "cleanup_interval": { "name": "显存清理间隔（张）" },
-      "queue_item": { "name": "队列项（自动）" }
+      "queue_item": { "name": "队列项（自动）" },
+      "sort_order": { "name": "文件夹内排序",
+        "options": {
+          "name_asc": "文件名：升序",
+          "name_desc": "文件名：降序",
+          "modified_asc": "修改时间：旧 → 新",
+          "modified_desc": "修改时间：新 → 旧"
+        }
+      }
     },
     "outputs": {
       "image": { "name": "图像" },

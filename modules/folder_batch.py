@@ -2,6 +2,7 @@
 
 import asyncio
 import gc
+from hashlib import sha256
 import json
 import logging
 import os
@@ -17,6 +18,7 @@ MAX_FOLDERS = 32
 MAX_IMAGES = 500
 MAX_SCAN_ENTRIES = 50_000
 MAX_IMAGE_PIXELS = 64_000_000
+SORT_ORDERS = ("name_asc", "name_desc", "modified_asc", "modified_desc")
 
 
 def folder_lines(folders):
@@ -72,7 +74,9 @@ def is_image_name(name):
             and Path(name).suffix.casefold() in EXTENSIONS)
 
 
-def image_manifest(folders):
+def image_manifest(folders, sort_order="name_asc"):
+    if sort_order not in SORT_ORDERS:
+        raise ValueError("排序方式无效。")
     primary, roots = approved_roots()
     groups, total, scanned = [], 0, 0
     for i, value in enumerate(folder_lines(folders)):
@@ -85,35 +89,49 @@ def image_manifest(folders):
                     if scanned > MAX_SCAN_ENTRIES:
                         raise ValueError("目录项过多，请将待处理图片放进更小的文件夹。")
                     if is_image_name(entry.name) and entry.is_file(follow_symlinks=False):
-                        files.append(entry.name)
+                        timestamp = entry.stat(follow_symlinks=False).st_mtime_ns if sort_order.startswith("modified") else 0
+                        files.append((entry.name, timestamp))
                         total += 1
                         if total > MAX_IMAGES:
                             raise ValueError(f"单次最多排队 {MAX_IMAGES} 张图，请拆分提交。")
         except OSError:
             raise ValueError(f"无法读取第 {i + 1} 个文件夹。") from None
-        groups.append(sorted(files, key=natural_key))
+        if sort_order.startswith("modified"):
+            files.sort(key=lambda item: ((-1 if sort_order == "modified_desc" else 1) * item[1], natural_key(item[0])))
+        else:
+            files.sort(key=lambda item: natural_key(item[0]), reverse=sort_order == "name_desc")
+        groups.append([name for name, _ in files])
     if not total:
         raise ValueError("文件夹中没有可处理的图片；只读取当前层。")
-    return {"groups": groups, "total": total}
+    key = sha256(json.dumps([sort_order, groups], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    return {"groups": groups, "total": total, "preview_key": key}
 
 
-def selected_file(folders, selection):
+def parse_queue_item(selection):
+    try:
+        if not isinstance(selection, str) or len(selection) > 4096:
+            raise ValueError()
+        item = json.loads(selection)
+        if not isinstance(item, list) or len(item) not in (3, 4):
+            raise ValueError()
+        index, name, ordinal = item[:3]
+        run = item[3] if len(item) == 4 else None
+        if (type(index) is not int or not isinstance(name, str) or not is_image_name(name)
+                or type(ordinal) is not int or not 1 <= ordinal <= MAX_IMAGES
+                or run is not None and (not isinstance(run, str) or not re.fullmatch(r"[0-9a-f]{32}", run))):
+            raise ValueError()
+        return index, name, ordinal, run
+    except (ValueError, TypeError):
+        raise ValueError("图片队列项无效，请重新从节点排队。") from None
+
+
+def selected_file(folders, selection, sort_order="name_asc"):
     ordinal = 1
     if not selection:
-        groups = image_manifest(folders)["groups"]
+        groups = image_manifest(folders, sort_order)["groups"]
         index, name = next((i, files[0]) for i, files in enumerate(groups) if files)
     else:
-        try:
-            if not isinstance(selection, str) or len(selection) > 4096:
-                raise ValueError()
-            index, name, ordinal = json.loads(selection)
-            if (type(index) is not int or not isinstance(name, str)
-                    or type(ordinal) is not int or not 1 <= ordinal <= MAX_IMAGES):
-                raise ValueError()
-            if not is_image_name(name):
-                raise ValueError()
-        except (ValueError, TypeError):
-            raise ValueError("图片队列项无效，请重新从节点排队。") from None
+        index, name, ordinal, _ = parse_queue_item(selection)
     values = folder_lines(folders)
     if not 0 <= index < len(values):
         raise ValueError("图片不属于当前文件夹队列或格式不受支持。")
@@ -166,7 +184,9 @@ class FolderImageQueue:
                     "tooltip": "首张总是先清理显存。设为 1 每张都清理；设为 2 在第 1、3、5 张前清理。跨文件夹连续计数。"}),
             },
             "optional": {"queue_item": ("STRING", {"default": "", "advanced": True,
-                "tooltip": "由节点的整批排队按钮填写；留空时普通运行只读取首张。"})},
+                "tooltip": "由节点的整批排队按钮填写；留空时普通运行只读取首张。"}),
+                "sort_order": (list(SORT_ORDERS), {"default": "name_asc",
+                    "tooltip": "仅改变每个文件夹内的顺序，多个文件夹仍按列表从上到下。"})},
         }
 
     @classmethod
@@ -174,13 +194,13 @@ class FolderImageQueue:
         # Force the cleanup and the disk read on every prompt, including duplicates.
         return float("nan")
 
-    def load_image(self, folders, cleanup_interval=5, queue_item=""):
+    def load_image(self, folders, cleanup_interval=5, queue_item="", sort_order="name_asc"):
         import torch
         from comfy import model_management
 
         if type(cleanup_interval) is not int or not 1 <= cleanup_interval <= 5:
             raise ValueError("显存清理间隔须为 1～5 张。")
-        path, ordinal = selected_file(folders, queue_item)
+        path, ordinal = selected_file(folders, queue_item, sort_order)
         if (ordinal - 1) % cleanup_interval == 0:
             model_management.throw_exception_if_processing_interrupted()
             model_management.unload_all_models()
@@ -211,7 +231,7 @@ def register_manifest_route():
             body = await request.json()
             if not isinstance(body, dict):
                 raise ValueError("目录请求格式无效。")
-            result = await asyncio.to_thread(image_manifest, body.get("folders"))
+            result = await asyncio.to_thread(image_manifest, body.get("folders"), body.get("sort_order", "name_asc"))
             return web.json_response(result)
         except (ValueError, OSError, RuntimeError) as exc:
             return web.json_response({"error": str(exc)}, status=400)

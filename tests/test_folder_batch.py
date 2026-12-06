@@ -46,9 +46,22 @@ class FolderBatchTests(unittest.TestCase):
         self.write("乙/nested/0.png")
         folders = 'empty\n\n"乙"\n甲'
         result = batch.image_manifest(folders)
-        self.assertEqual(result, {"groups": [[], ["1.png", "2.png", "10.png"], ["4.png"]], "total": 4})
+        self.assertEqual(result["groups"], [[], ["1.png", "2.png", "10.png"], ["4.png"]])
+        self.assertEqual(result["total"], 4)
         self.assertEqual(batch.selected_file(folders, ""), (self.input / "乙" / "1.png", 1))
         self.assertEqual(batch.selected_file(folders, '[2, "4.png", 4]'), (self.input / "甲" / "4.png", 4))
+
+    def test_sort_applies_per_folder_and_first_file_agrees(self):
+        for name, second in [("甲/2.png", 60), ("甲/10.png", 30), ("乙/1.png", 90)]:
+            path = self.write(name)
+            os.utime(path, (second, second))
+        folders = "甲\n乙"
+        old_first = batch.image_manifest(folders, "modified_asc")
+        new_first = batch.image_manifest(folders, "modified_desc")
+        self.assertEqual(old_first["groups"], [["10.png", "2.png"], ["1.png"]])
+        self.assertEqual(new_first["groups"], [["2.png", "10.png"], ["1.png"]])
+        self.assertNotEqual(old_first["preview_key"], new_first["preview_key"])
+        self.assertEqual(batch.selected_file(folders, "", "name_desc")[0].name, "10.png")
 
     def test_only_approved_roots_and_safe_leaf_names(self):
         outside = self.root / "outside"

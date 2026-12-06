@@ -5,9 +5,10 @@ from .modules.contour.nodes import PersonContourTrim
 from .modules.subject.nodes import PersonSubjectClean
 from .modules.dlss.nodes import DLSS5Settings, DLSS5RegionEnhance, DLSS5Compare
 from .modules.folder_batch import NODE_ID as FOLDER_IMAGE_QUEUE, FolderImageQueue, register_manifest_route
+from .modules.folder_resume import register_batch_routes
 from .modules.named_save import NODE_ID as NAMED_SAVE, SaveImageNamed, register_directory_routes
 
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 WEB_DIRECTORY = "./web"
 NODE_CLASS_MAPPINGS = {
     FOLDER_IMAGE_QUEUE: FolderImageQueue,
@@ -33,5 +34,6 @@ NODE_DISPLAY_NAME_MAPPINGS.update({
     'LLDLSS5Compare': 'LL DLSS5 局部对比（旧版兼容）· ROI Compare',
 })
 register_manifest_route()
+register_batch_routes()
 register_directory_routes()
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
